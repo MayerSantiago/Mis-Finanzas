@@ -34,6 +34,7 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith('/categorias') ||
     pathname.startsWith('/deudas') ||
     pathname.startsWith('/estadisticas') ||
+    pathname.startsWith('/presupuesto') ||
     pathname === '/'
 
   if (!user && isProtectedRoute) {

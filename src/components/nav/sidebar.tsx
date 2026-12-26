@@ -1,13 +1,14 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
-import { Home, List, CreditCard, BarChart2, Wallet, Tag, TrendingUp, LogOut } from 'lucide-react'
-import { createClient } from '@/lib/supabase/client'
+import { usePathname } from 'next/navigation'
+import { Home, List, CreditCard, BarChart2, Wallet, Tag, TrendingUp, LogOut, PiggyBank } from 'lucide-react'
+import { useLogout } from './use-logout'
 
 const navItems = [
   { href: '/dashboard',    label: 'Inicio',        icon: Home },
   { href: '/movimientos',  label: 'Movimientos',   icon: List },
+  { href: '/presupuesto',  label: 'Presupuesto',   icon: PiggyBank },
   { href: '/cuentas',      label: 'Cuentas',       icon: Wallet },
   { href: '/categorias',   label: 'Categorías',    icon: Tag },
   { href: '/deudas',       label: 'Deudas',        icon: CreditCard },
@@ -16,14 +17,7 @@ const navItems = [
 
 export function Sidebar() {
   const pathname = usePathname()
-  const router = useRouter()
-
-  async function handleLogout() {
-    const supabase = createClient()
-    await supabase.auth.signOut()
-    router.push('/login')
-    router.refresh()
-  }
+  const handleLogout = useLogout()
 
   return (
     <aside className="hidden md:flex flex-col w-56 border-r border-gray-200 bg-white min-h-screen fixed top-0 left-0">

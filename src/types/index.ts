@@ -96,3 +96,15 @@ export interface AbonoDeuda {
   created_at: string
   updated_at: string
 }
+
+export interface Presupuesto {
+  id: string
+  user_id: string
+  anio: number
+  /** null = límite general, aplica a todos los egresos */
+  category_id: string | null
+  monto_mensual: number | null
+  monto_anual: number | null
+  created_at: string
+  updated_at: string
+}

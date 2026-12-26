@@ -44,6 +44,7 @@ export function CuentasClient({ cuentas: initial }: Props) {
   const [deleteId, setDeleteId] = useState<string | null>(null)
   const [editando, setEditando] = useState<Cuenta | null>(null)
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
 
   const { register, handleSubmit, reset, setValue, watch, formState: { errors } } =
     useForm<CuentaForm>({ resolver: zodResolver(cuentaSchema), defaultValues: { tipo: 'debito', saldo_actual: '0' } })
@@ -71,9 +72,10 @@ export function CuentasClient({ cuentas: initial }: Props) {
 
   async function onSubmit(data: CuentaForm) {
     setLoading(true)
+    setError('')
     const supabase = createClient()
     const { data: { user } } = await supabase.auth.getUser()
-    if (!user) { setLoading(false); return }
+    if (!user) { setError('Tu sesión expiró. Vuelve a iniciar sesión.'); setLoading(false); return }
 
     const payload = {
       user_id: user.id,
@@ -88,15 +90,13 @@ export function CuentasClient({ cuentas: initial }: Props) {
     if (editando) {
       const { data: updated, error } = await supabase
         .from('accounts').update(payload).eq('id', editando.id).select().single()
-      if (!error && updated) {
-        setCuentas(prev => prev.map(c => c.id === editando.id ? updated : c))
-      }
+      if (error) { setError(error.message); setLoading(false); return }
+      setCuentas(prev => prev.map(c => c.id === editando.id ? updated : c))
     } else {
       const { data: created, error } = await supabase
         .from('accounts').insert(payload).select().single()
-      if (!error && created) {
-        setCuentas(prev => [...prev, created])
-      }
+      if (error) { setError(error.message); setLoading(false); return }
+      setCuentas(prev => [...prev, created])
     }
     setLoading(false)
     setOpen(false)
@@ -169,8 +169,8 @@ export function CuentasClient({ cuentas: initial }: Props) {
       )}
 
       {/* Modal crear / editar */}
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-sm mx-auto">
+      <Dialog open={open} onOpenChange={v => { setOpen(v); if (!v) setError('') }}>
+        <DialogContent className="max-w-sm mx-auto max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{editando ? 'Editar cuenta' : 'Nueva cuenta'}</DialogTitle>
           </DialogHeader>
@@ -217,8 +217,11 @@ export function CuentasClient({ cuentas: initial }: Props) {
               </div>
             )}
 
+            {error && (
+              <div role="alert" className="bg-red-50 border border-red-200 text-red-600 text-xs rounded-lg p-3">{error}</div>
+            )}
             <DialogFooter className="pt-2">
-              <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
+              <Button type="button" variant="outline" onClick={() => { setOpen(false); setError('') }}>Cancelar</Button>
               <Button type="submit" className="bg-emerald-600 hover:bg-emerald-700" disabled={loading}>
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : editando ? 'Guardar' : 'Crear'}
               </Button>
