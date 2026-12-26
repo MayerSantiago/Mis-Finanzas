@@ -1,3 +1,5 @@
+import { hoyColombiaISO } from './fecha'
+
 export const ANIO_INICIAL = 2027
 export const SIN_CATEGORIA = 'sin-categoria'
 
@@ -36,8 +38,6 @@ export function estadoPresupuesto(gastado: number, limite: number): EstadoPresup
 
 /** Año y mes (0-11) actuales en Colombia, sin depender de la zona horaria del servidor */
 export function hoyColombia(): { anio: number; mes: number } {
-  const [anio, mes] = new Date()
-    .toLocaleDateString('en-CA', { timeZone: 'America/Bogota' })
-    .split('-').map(Number)
+  const [anio, mes] = hoyColombiaISO().split('-').map(Number)
   return { anio, mes: mes - 1 }
 }

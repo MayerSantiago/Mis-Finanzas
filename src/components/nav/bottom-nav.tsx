@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { Home, List, CreditCard, BarChart2, Plus, Menu, Wallet, Tag, PiggyBank, LogOut } from 'lucide-react'
+import { Home, List, CreditCard, BarChart2, Plus, Menu, Wallet, Tag, PiggyBank, CalendarClock, LogOut } from 'lucide-react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useLogout } from './use-logout'
 
@@ -15,6 +15,7 @@ const navItems = [
 
 const masItems = [
   { href: '/presupuesto', label: 'Presupuesto', icon: PiggyBank },
+  { href: '/pagos',       label: 'Pagos programados', icon: CalendarClock },
   { href: '/cuentas',     label: 'Cuentas',     icon: Wallet },
   { href: '/categorias',  label: 'Categorías',  icon: Tag },
   { href: '/deudas',      label: 'Deudas',      icon: CreditCard },

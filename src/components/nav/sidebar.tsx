@@ -2,13 +2,14 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Home, List, CreditCard, BarChart2, Wallet, Tag, TrendingUp, LogOut, PiggyBank } from 'lucide-react'
+import { Home, List, CreditCard, BarChart2, Wallet, Tag, TrendingUp, LogOut, PiggyBank, CalendarClock } from 'lucide-react'
 import { useLogout } from './use-logout'
 
 const navItems = [
   { href: '/dashboard',    label: 'Inicio',        icon: Home },
   { href: '/movimientos',  label: 'Movimientos',   icon: List },
   { href: '/presupuesto',  label: 'Presupuesto',   icon: PiggyBank },
+  { href: '/pagos',        label: 'Pagos programados', icon: CalendarClock },
   { href: '/cuentas',      label: 'Cuentas',       icon: Wallet },
   { href: '/categorias',   label: 'Categorías',    icon: Tag },
   { href: '/deudas',       label: 'Deudas',        icon: CreditCard },

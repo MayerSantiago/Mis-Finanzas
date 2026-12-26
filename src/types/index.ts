@@ -108,3 +108,27 @@ export interface Presupuesto {
   created_at: string
   updated_at: string
 }
+
+export interface PagoProgramado {
+  id: string
+  user_id: string
+  nombre: string
+  monto: number
+  fecha_vencimiento: string
+  dia_vencimiento: number
+  /** Cada cuántos meses se repite; null = una sola vez */
+  frecuencia_meses: number | null
+  category_id: string | null
+  ahorro_inicial: number
+  created_at: string
+  updated_at: string
+}
+
+export interface AhorroPago {
+  id: string
+  user_id: string
+  payment_id: string
+  monto: number
+  fecha: string
+  created_at: string
+}
