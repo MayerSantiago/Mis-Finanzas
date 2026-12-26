@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { PresupuestoClient } from '@/components/presupuesto/presupuesto-client'
 import { ANIO_INICIAL, agruparGastos, hoyColombia } from '@/lib/presupuesto'
+import { hoyColombiaISO } from '@/lib/fecha'
 
 // Supabase devuelve máximo 1000 filas por consulta; un año puede tener más.
 const FILAS_POR_PAGINA = 1000
@@ -33,10 +34,12 @@ export default async function PresupuestoPage({
     : Math.max(ANIO_INICIAL, hoy.anio)
 
   const supabase = await createClient()
-  const [presupuestos, categorias, egresos] = await Promise.all([
+  const [presupuestos, categorias, egresos, pagos, ahorros] = await Promise.all([
     supabase.from('budgets').select('*').eq('anio', anio),
     supabase.from('categories').select('*').order('nombre'),
     cargarEgresos(supabase, anio),
+    supabase.from('scheduled_payments').select('*').order('fecha_vencimiento'),
+    supabase.from('scheduled_payment_savings').select('*'),
   ])
 
   if (presupuestos.error) {
@@ -52,7 +55,8 @@ export default async function PresupuestoPage({
       </div>
     )
   }
-  if (categorias.error) throw new Error(categorias.error.message)
+  const errorDatos = categorias.error ?? pagos.error ?? ahorros.error
+  if (errorDatos) throw new Error(errorDatos.message)
 
   return (
     <div className="p-4 md:p-6 max-w-2xl mx-auto">
@@ -61,8 +65,11 @@ export default async function PresupuestoPage({
         anio={anio}
         mesInicial={anio === hoy.anio ? hoy.mes : anio < hoy.anio ? 11 : 0}
         presupuestos={presupuestos.data}
-        categorias={categorias.data}
+        categorias={categorias.data ?? []}
         gastos={agruparGastos(egresos)}
+        pagos={pagos.data ?? []}
+        ahorros={ahorros.data ?? []}
+        hoy={hoyColombiaISO()}
       />
     </div>
   )
